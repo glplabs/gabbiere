@@ -1,0 +1,11 @@
+#!/bin/bash
+# Crea l'icona di Gabbiere: risorse/gabbiere-*.png e l'icona del plugin (gabbiere/.claude-plugin/icon.png).
+set -euo pipefail
+QUI="$(cd "$(dirname "$0")/.." && pwd)"
+T="$(mktemp -d)"
+cp "$QUI/risorse/CreaIcona.swift" "$T/main.swift"
+swiftc "$QUI/risorse/Simboli.swift" "$T/main.swift" -o "$T/crea-icona"
+"$T/crea-icona" "$QUI/risorse"
+cp "$QUI/risorse/gabbiere-1024.png" "$QUI/gabbiere/.claude-plugin/icon.png"
+rm -rf "$T"
+echo "✓ risorse/gabbiere-*.png e gabbiere/.claude-plugin/icon.png"

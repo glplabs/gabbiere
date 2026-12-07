@@ -1,0 +1,24 @@
+{
+  "name": "gabbiere",
+  "version": "0.1.0",
+  "description": "What the AI is doing, in plain words, under every action · Cosa fa l'AI, in parole semplici, sotto ogni azione",
+  "author": {
+    "name": "GLP Labs",
+    "url": "https://glplabs.eu"
+  },
+  "homepage": "https://glplabs.eu",
+  "types": "./types/index.d.ts",
+  "license": "Apache-2.0",
+  "keywords": [
+    "explain",
+    "commands",
+    "plain language",
+    "beginners",
+    "safety",
+    "gabbiere"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": ["raw.githubusercontent.com"]
+  }
+}

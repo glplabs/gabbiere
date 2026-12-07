@@ -1,0 +1,155 @@
+import { expect, test } from 'claude-code/testing'
+import type { On } from 'claude-code'
+
+// Le righe sotto le azioni, su tutte le superfici, e il comando /gabbiere.
+
+const T0 = new Date(2026, 11, 7, 10, 0).getTime()
+
+function row(tool: string, input: unknown, over: Record<string, unknown> = {}) {
+  return {
+    plugin: 'gabbiere',
+    component: 'ToolUse',
+    props: {
+      tool_use_id: 'toolu_1',
+      tool,
+      input,
+      isRunning: false,
+      isErrored: false,
+      isInterrupted: false,
+      isExpanded: false,
+      ...over,
+    },
+  } as const
+}
+
+type Env = { toasts: string[]; store: Map<string, unknown> }
+
+function engine(on: On, macLang: 'it-IT' | 'en-US', store = new Map<string, unknown>()): Env {
+  const env: Env = { toasts: [], store }
+  on('clock.now', () => ({ value: T0 }))
+  on('clock.after', () => new Promise(() => undefined))
+  on('clock.every', () => new Promise(() => undefined))
+  on('store.get', (_, e) => ({ value: store.get(e.key) }))
+  on('store.set', (_, e) => (store.set(e.key, e.value), { value: undefined }))
+  on('env.get', () => ({ value: undefined }))
+  on('settings.read', () => ({ value: {} }))
+  on('fs.read', () => ({ deny: 'file mancante' }))
+  on('process.run', () => ({
+    value: { exitCode: 0, stdout: `(\n    "${macLang}"\n)\n`, stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
+  }))
+  on('ui.toast', (_, e) => (env.toasts.push(e.text), { value: undefined }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  return env
+}
+
+async function start($: any) {
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+}
+
+/** La riga di Gabbiere sotto l'azione, se c'è. */
+async function line($: any, surface: string, tool: string, input: unknown, over = {}): Promise<string | undefined> {
+  const ui = await $.ui.mount({ ...row(tool, input, over), surface })
+  expect(await ui.keepsBeneath()).toBe(true) // la riga dell'app resta sempre
+  const t = await ui.find({ type: 'Text', text: /↳|⚠/ })
+  await ui.unmount()
+  return t?.text
+}
+
+async function cmd($: any, args = ''): Promise<string> {
+  return ((await $.command.run({ command: 'gabbiere', args } as any)) as any).text
+}
+
+for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+  test(`IT su ${surface}: riga normale, riga con ⚠ Attenzione, niente riga per Read`, async ($, on) => {
+    engine(on, 'it-IT')
+    await start($)
+    expect(await line($, surface, 'Bash', { command: 'cd sito && npm install' })).toBe(
+      '  ↳ Installa i pacchetti del progetto da internet',
+    )
+    expect(await line($, surface, 'Bash', { command: 'rm dist/a.js dist/b.js dist/c.js' })).toBe(
+      '  ⚠ Attenzione: Cancella 3 file nella cartella dist',
+    )
+    expect(await line($, surface, 'Read', { file_path: '/x/prezzi.html' })).toBe(undefined)
+    expect(await line($, surface, 'Edit', { file_path: '/x/prezzi.html' })).toBe(undefined)
+  })
+}
+
+test('EN: the line follows the system language', async ($, on) => {
+  engine(on, 'en-US')
+  await start($)
+  expect(await line($, 'desktop', 'Bash', { command: 'git push origin main' })).toBe(
+    '  ⚠ Warning: Publishes the changes online (GitHub or similar)',
+  )
+  expect(await line($, 'terminal', 'PowerShell', { command: 'Get-ChildItem' })).toBe(
+    '  ↳ Looks at what’s in this folder',
+  )
+})
+
+test('vista completa (ctrl+o): nessuna riga in più', async ($, on) => {
+  engine(on, 'it-IT')
+  await start($)
+  expect(await line($, 'terminal', 'Bash', { command: 'rm -rf dist' }, { isExpanded: true })).toBe(undefined)
+})
+
+test('benvenuto una volta sola', async ($, on) => {
+  const env = engine(on, 'it-IT')
+  await start($)
+  await start($)
+  expect(env.toasts).toEqual([
+    'Gabbiere è attivo: sotto le azioni dell’AI trovi una riga che spiega cosa fa · un regalo di GLP Labs',
+  ])
+})
+
+test('IT: /gabbiere spegni e accendi; resta spento nelle chat che si aprono dopo', async ($, on) => {
+  const env = engine(on, 'it-IT')
+  await start($)
+  expect(await cmd($)).toBe(
+    [
+      'Gabbiere · cosa fa l’AI, in parole semplici',
+      'Righe sotto le azioni dell’AI: accese · scrivi /gabbiere spegni per toglierle',
+      '',
+      'Gabbiere è un regalo di GLP Labs · glplabs.eu',
+    ].join('\n'),
+  )
+  expect(await cmd($, 'spegni')).toBe(
+    'Gabbiere è spento: niente più righe sotto le azioni. Per rimetterle scrivi /gabbiere accendi.',
+  )
+  expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe(undefined)
+  expect(await cmd($)).toContain('Righe sotto le azioni dell’AI: spente · scrivi /gabbiere accendi per rimetterle')
+  // una chat nuova trova Gabbiere spento
+  await start($)
+  expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe(undefined)
+  expect(await cmd($, 'Accendi')).toBe('Gabbiere è acceso: sotto le azioni dell’AI torna la riga che le spiega.')
+  expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe('  ⚠ Attenzione: Cancella x')
+  expect(env.store.get('off')).toBe(false)
+})
+
+test('EN: /gabbiere off and on', async ($, on) => {
+  engine(on, 'en-US')
+  await start($)
+  expect(await cmd($, 'off')).toBe('Gabbiere is off: no more lines under the actions. To bring them back, type /gabbiere on.')
+  expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe(undefined)
+  expect(await cmd($, 'on')).toBe('Gabbiere is on: the line explaining each AI action is back.')
+  expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe('  ↳ Looks at what’s in this folder')
+})
+
+test('Windows in italiano: la lingua arriva da PowerShell', async ($, on) => {
+  on('clock.now', () => ({ value: T0 }))
+  on('clock.after', () => new Promise(() => undefined))
+  on('clock.every', () => new Promise(() => undefined))
+  on('store.get', () => ({ value: undefined }))
+  on('store.set', () => ({ value: undefined }))
+  on('env.get', () => ({ value: undefined }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('process.run', (_, e) => {
+    if (e.argv[0] === '/usr/bin/defaults') return { deny: 'non c’è su Windows' }
+    return { value: { exitCode: 0, stdout: 'it-IT\r\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  await start($)
+  expect(await line($, 'desktop', 'PowerShell', { command: 'Remove-Item -Recurse dist' })).toBe(
+    '  ⚠ Attenzione: Cancella dist e tutto quello che contiene',
+  )
+})

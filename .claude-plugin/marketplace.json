@@ -1,0 +1,11 @@
+{
+  "name": "gabbiere",
+  "owner": { "name": "GLP Labs", "url": "https://glplabs.eu" },
+  "plugins": [
+    {
+      "name": "gabbiere",
+      "source": "./gabbiere",
+      "description": "What the AI is doing, in plain words, under every action · Cosa fa l'AI, in parole semplici, sotto ogni azione"
+    }
+  ]
+}
