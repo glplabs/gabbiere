@@ -24,6 +24,8 @@ type Env = {
   commands: string[][]
   toasts: string[]
   offline?: boolean
+  /** i giri ogni 10 minuti in attesa: uno per ogni timer acceso */
+  ticks: (() => void)[]
 }
 
 function newEnv(over: Partial<Env>): Env {
@@ -37,6 +39,7 @@ function newEnv(over: Partial<Env>): Env {
     writes: [],
     commands: [],
     toasts: [],
+    ticks: [],
     ...over,
   }
 }
@@ -45,7 +48,7 @@ function engine(on: On, macLang: 'it-IT' | 'en-US', env: Env) {
   const store = new Map<string, unknown>()
   on('clock.now', () => ({ value: env.now }))
   on('clock.after', () => ({ value: undefined })) // il controllo parte subito
-  on('clock.every', () => new Promise(() => undefined)) // il giro ogni 10 minuti non serve qui
+  on('clock.every', () => new Promise(r => env.ticks.push(() => r({ value: undefined })))) // parte con tick()
   on('store.get', (_, e) => ({ value: store.get(e.key) }))
   on('store.set', (_, e) => (store.set(e.key, e.value), { value: undefined }))
   on('env.get', (_, e) =>
@@ -107,6 +110,13 @@ async function start($: any) {
   await settle()
 }
 
+// passano 10 minuti: parte il giro di ogni timer acceso
+async function tick(env: Env) {
+  const now = env.ticks.splice(0)
+  now.forEach(go => go())
+  await settle()
+}
+
 async function cmd($: any, args = ''): Promise<string> {
   return ((await $.command.run({ command: 'gabbiere', args } as any)) as any).text
 }
@@ -120,18 +130,34 @@ test('IT: versione nuova, aggiornamento spento → un avviso solo; GitHub letto 
   // nessun comando dell'app: solo la lingua del Mac
   expect(env.commands.every(c => c[0] === '/usr/bin/defaults')).toBe(true)
 
-  env.now = T0 + 5 * HOUR // un'altra chat lo stesso giorno non ricontrolla e non ripete l'avviso
-  await start($)
+  env.now = T0 + 5 * HOUR // lo stesso giorno non ricontrolla e non ripete l'avviso
+  await tick(env)
   expect(env.fetches.length).toBe(1)
   expect(notes(env).length).toBe(1)
   env.now = T0 + 25 * HOUR // il giorno dopo controlla, ma la stessa versione non si ripete
-  await start($)
+  await tick(env)
   expect(env.fetches.length).toBe(2)
   expect(notes(env).length).toBe(1)
   env.latest = '0.1.2'
   env.now = T0 + 50 * HOUR
-  await start($)
+  await tick(env)
   expect(notes(env)[1]).toBe('Gabbiere · è uscita la 0.1.2: scrivi /gabbiere automatico e si aggiorna da solo')
+})
+
+test('avvio doppio (Claude Code 2.1.334 e dopo): il lavoro dell’avvio si fa una volta sola', async ($, on) => {
+  const env = newEnv({ latest: '0.1.1' })
+  engine(on, 'it-IT', env)
+  await Promise.all([
+    $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true }),
+    $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true }),
+  ])
+  await settle()
+  await start($) // e una terza volta, dopo
+  expect(env.fetches.length).toBe(1) // GitHub letto una volta
+  expect(env.toasts.filter(t => WELCOME.test(t)).length).toBe(1) // benvenuto una volta
+  expect(notes(env)).toEqual(['Gabbiere · è uscita la 0.1.1: scrivi /gabbiere automatico e si aggiorna da solo'])
+  expect(env.ticks.length).toBe(1) // un solo giro ogni 10 minuti
+  expect(await cmd($)).toContain('Versione 0.1.0')
 })
 
 test('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: nessun controllo in rete', async ($, on) => {
@@ -238,6 +264,6 @@ test('versioni di prova: 0.1.1-prova.2 dopo la prova.1, e la 0.1.1 vera dopo tut
   env.mine = '0.1.1-prova.2'
   env.latest = '0.1.1'
   env.now = T0 + 25 * HOUR
-  await start($)
+  await tick(env)
   expect(notes(env)[1]).toBe('Gabbiere · è uscita la 0.1.1: scrivi /gabbiere automatico e si aggiorna da solo')
 })

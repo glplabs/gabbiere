@@ -261,6 +261,10 @@ async function tellUpdate($: EngineInterface): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export const register: Register = on => {
+  // Da Claude Code 2.1.334 session.start può arrivare due volte: il lavoro dell'avvio
+  // (benvenuto, lettura da GitHub, giro ogni 10 minuti) si fa una volta sola.
+  let started = false
+
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     await update($, language, () => 'en')
@@ -273,6 +277,8 @@ export const register: Register = on => {
       description: TEXT[lang].cmdDescription,
       argumentHint: TEXT[lang].cmdHint,
     })
+    if (started) return result
+    started = true
     // Benvenuto: una volta sola, alla prima sessione dopo l'installazione.
     if ((await $.store.get('welcomed')) !== true) {
       await $.store.set('welcomed', true)
