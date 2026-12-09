@@ -352,15 +352,18 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {row}
-        {s.attenzione ? (
-          <Text color="text-warning" wrap="truncate-end">
-            {riga(s, lang)}
-          </Text>
-        ) : (
-          <Text dimColor wrap="truncate-end">
-            {riga(s, lang)}
-          </Text>
-        )}
+        {/* La frase va a capo se è lunga: mai tagliata. Il rientro tiene allineate le righe sotto. */}
+        <Box paddingLeft={2}>
+          {s.attenzione ? (
+            <Text color="text-warning" wrap="wrap">
+              {riga(s, lang)}
+            </Text>
+          ) : (
+            <Text dimColor wrap="wrap">
+              {riga(s, lang)}
+            </Text>
+          )}
+        </Box>
       </Box>
     )
   })

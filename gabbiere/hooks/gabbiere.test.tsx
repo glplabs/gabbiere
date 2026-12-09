@@ -65,10 +65,10 @@ for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     engine(on, 'it-IT')
     await start($)
     expect(await line($, surface, 'Bash', { command: 'cd sito && npm install' })).toBe(
-      '  ↳ Installa i pacchetti del progetto da internet',
+      '↳ Installa i pacchetti del progetto da internet',
     )
     expect(await line($, surface, 'Bash', { command: 'rm dist/a.js dist/b.js dist/c.js' })).toBe(
-      '  ⚠ Attenzione: Cancella 3 file nella cartella dist',
+      '⚠ Attenzione: Cancella 3 file nella cartella dist',
     )
     expect(await line($, surface, 'Read', { file_path: '/x/prezzi.html' })).toBe(undefined)
     expect(await line($, surface, 'Edit', { file_path: '/x/prezzi.html' })).toBe(undefined)
@@ -79,10 +79,23 @@ test('EN: the line follows the system language', async ($, on) => {
   engine(on, 'en-US')
   await start($)
   expect(await line($, 'desktop', 'Bash', { command: 'git push origin main' })).toBe(
-    '  ⚠ Warning: Publishes the changes online (GitHub or similar)',
+    '⚠ Warning: Publishes the changes online (GitHub or similar)',
   )
   expect(await line($, 'terminal', 'PowerShell', { command: 'Get-ChildItem' })).toBe(
-    '  ↳ Looks at what’s in this folder',
+    '↳ Looks at what’s in this folder',
+  )
+})
+
+test('frase lunga: va a capo, non viene tagliata', async ($, on) => {
+  engine(on, 'it-IT')
+  await start($)
+  const cmd = 'cd sito && npm install && npm run build && git add . && git commit -m "x" && git push'
+  const ui = await $.ui.mount({ ...row('Bash', { command: cmd }), surface: 'desktop' })
+  const t = await ui.find({ type: 'Text', text: /⚠/ })
+  await ui.unmount()
+  expect((t as any)?.props?.wrap).toBe('wrap')
+  expect(t?.text).toBe(
+    '⚠ Attenzione: Installa i pacchetti del progetto da internet, poi avvia lo script «build» del progetto, poi prepara i file per il salvataggio nella cronologia (e altri 2 passi)',
   )
 })
 
@@ -121,7 +134,7 @@ test('IT: /gabbiere spegni e accendi; resta spento nelle chat che si aprono dopo
   await start($)
   expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe(undefined)
   expect(await cmd($, 'Accendi')).toBe('Gabbiere è acceso: sotto le azioni dell’AI torna la riga che le spiega.')
-  expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe('  ⚠ Attenzione: Cancella x')
+  expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe('⚠ Attenzione: Cancella x')
   expect(env.store.get('off')).toBe(false)
 })
 
@@ -131,7 +144,7 @@ test('EN: /gabbiere off and on', async ($, on) => {
   expect(await cmd($, 'off')).toBe('Gabbiere is off: no more lines under the actions. To bring them back, type /gabbiere on.')
   expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe(undefined)
   expect(await cmd($, 'on')).toBe('Gabbiere is on: the line explaining each AI action is back.')
-  expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe('  ↳ Looks at what’s in this folder')
+  expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe('↳ Looks at what’s in this folder')
 })
 
 test('Windows in italiano: la lingua arriva da PowerShell', async ($, on) => {
@@ -150,6 +163,6 @@ test('Windows in italiano: la lingua arriva da PowerShell', async ($, on) => {
   on('command.register', (_, e) => ({ value: { command: e.name } }))
   await start($)
   expect(await line($, 'desktop', 'PowerShell', { command: 'Remove-Item -Recurse dist' })).toBe(
-    '  ⚠ Attenzione: Cancella dist e tutto quello che contiene',
+    '⚠ Attenzione: Cancella dist e tutto quello che contiene',
   )
 })

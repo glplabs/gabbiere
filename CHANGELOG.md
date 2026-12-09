@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — December 9, 2026
+
+- A long sentence now wraps onto the next rows instead of being cut with “…” at the end of the line: you always read it all. The rows below stay aligned under the first one.
+- Tests: 28 automatic tests pass (the 27 from 0.1.1 plus one on a long sentence that wraps). `claude plugin validate` passes with no warnings.
+
 ## 0.1.1 — December 8, 2026
 
 - Since Claude Code 2.1.334 a plugin can be told twice that a session started. Gabbiere now does its start-up work once per session anyway: one welcome line, one look at GitHub, one check every 10 minutes, so an update notice never shows twice.
@@ -20,6 +25,11 @@
 ---
 
 ## Versioni (italiano)
+
+### 0.1.2 — 9 dicembre 2026
+
+- Una frase lunga ora va a capo sulle righe sotto, invece di essere tagliata con «…» alla fine della riga: si legge sempre tutta. Le righe sotto restano allineate alla prima.
+- Prove: 28 prove automatiche passate (le 27 della 0.1.1 più una sulla frase lunga che va a capo). `claude plugin validate` passato senza avvisi.
 
 ### 0.1.1 — 8 dicembre 2026
 

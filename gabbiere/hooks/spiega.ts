@@ -1031,6 +1031,6 @@ export function spiega(tool: string, input: unknown, lang: Lang): Spiegazione | 
 
 /** Il testo che si vede sotto l'azione. */
 export function riga(s: Spiegazione, lang: Lang): string {
-  if (s.attenzione) return `  ⚠ ${lang === 'it' ? 'Attenzione' : 'Warning'}: ${s.testo}`
-  return `  ↳ ${s.testo}`
+  if (s.attenzione) return `⚠ ${lang === 'it' ? 'Attenzione' : 'Warning'}: ${s.testo}`
+  return `↳ ${s.testo}`
 }
