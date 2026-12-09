@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 — December 9, 2026
+
+- When the app folds several actions into one group (“Ran 2 commands…”), Gabbiere now writes one line per action under it, wrapping onto the next rows. Before, the app put the sentences in a row on a single line and cut it with “…”. At most 6 lines, then “… and N more actions”; delicate actions (⚠) always show.
+- Clearer sentences: `grep -c ""` now reads “Counts the lines in the file …”, and a single extra step reads “and one more step”.
+- Tests: 32 automatic tests pass (four new ones on groups and sentences). `claude plugin validate` passes with no warnings. Tried live in the Claude desktop app on 9/12: a folded group shows its lines whole.
+
 ## 0.1.2 — December 9, 2026
 
 - A long sentence now wraps onto the next rows instead of being cut with “…” at the end of the line: you always read it all. The rows below stay aligned under the first one.
@@ -25,6 +31,12 @@
 ---
 
 ## Versioni (italiano)
+
+### 0.1.3 — 9 dicembre 2026
+
+- Quando l'app raccoglie più azioni in un gruppo («Eseguito 2 comandi…»), Gabbiere ora scrive sotto una riga per ogni azione, che va a capo. Prima l'app metteva le frasi in fila su una riga sola e la tagliava con «…». Al massimo 6 righe, poi «… e altre N azioni»; le azioni delicate (⚠) si vedono sempre.
+- Frasi più chiare: `grep -c ""` ora dice «Conta le righe del file …», e un solo passo in più si legge «e un altro passo».
+- Prove: 32 prove automatiche passate (quattro nuove su gruppi e frasi). `claude plugin validate` passato senza avvisi. Provata dal vivo nell'app Claude il 9/12: un gruppo chiuso mostra le sue righe intere.
 
 ### 0.1.2 — 9 dicembre 2026
 

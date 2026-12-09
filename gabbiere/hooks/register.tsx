@@ -6,7 +6,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Lang, Versions } from '../types'
+import type { Lang, Spiegazione, Versions } from '../types'
 import { riga, spiega } from './spiega'
 
 const language = atom({ plugin: 'gabbiere', key: 'lang' } as const, 'en')
@@ -15,6 +15,22 @@ const versions = atom({ plugin: 'gabbiere', key: 'versions' } as const, {} as Ve
 const toldStale = atom({ plugin: 'gabbiere', key: 'toldStale' } as const, '')
 
 const DAY = 24 * 3_600_000
+/** Le righe che un gruppo di azioni chiuso mostra al massimo (le delicate ci sono sempre). */
+const MAX_GRUPPO = 6
+
+/** Una frase di Gabbiere: grigia, o nel colore degli avvisi se l'azione è delicata. Va a capo. */
+function frase($: EngineInterface, e: Parameters<EngineInterface['ui']['resolve']>[0], s: Spiegazione, lang: Lang) {
+  const { Text } = $.ui.resolve(e)
+  return s.attenzione ? (
+    <Text color="text-warning" wrap="wrap">
+      {riga(s, lang)}
+    </Text>
+  ) : (
+    <Text dimColor wrap="wrap">
+      {riga(s, lang)}
+    </Text>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Testi
@@ -24,6 +40,7 @@ const TEXT = {
     cmdDescription: 'Le righe di Gabbiere: accenderle, spegnerle, aggiornamenti',
     cmdHint: '[spegni | accendi | automatico]',
     cmdTitle: 'Gabbiere · cosa fa l’AI, in parole semplici',
+    altre: '… e altre {n} azioni',
     on: 'Righe sotto le azioni dell’AI: accese · scrivi /gabbiere spegni per toglierle',
     off: 'Righe sotto le azioni dell’AI: spente · scrivi /gabbiere accendi per rimetterle',
     turnedOn: 'Gabbiere è acceso: sotto le azioni dell’AI torna la riga che le spiega.',
@@ -55,6 +72,7 @@ const TEXT = {
     cmdDescription: 'Gabbiere’s lines: turn them on or off, updates',
     cmdHint: '[off | on | auto]',
     cmdTitle: 'Gabbiere · what the AI is doing, in plain words',
+    altre: '… and {n} more actions',
     on: 'Lines under the AI’s actions: on · type /gabbiere off to hide them',
     off: 'Lines under the AI’s actions: off · type /gabbiere on to bring them back',
     turnedOn: 'Gabbiere is on: the line explaining each AI action is back.',
@@ -353,16 +371,44 @@ export const register: Register = on => {
       <Box flexDirection="column">
         {row}
         {/* La frase va a capo se è lunga: mai tagliata. Il rientro tiene allineate le righe sotto. */}
-        <Box paddingLeft={2}>
-          {s.attenzione ? (
-            <Text color="text-warning" wrap="wrap">
-              {riga(s, lang)}
-            </Text>
-          ) : (
+        <Box paddingLeft={2}>{frase($, e, s, lang)}</Box>
+      </Box>
+    )
+  })
+
+  // Un gruppo di azioni chiuso (sull'app: «Eseguito 2 comandi…»). Senza questo l'app mette
+  // le frasi delle azioni in fila su una riga sola e la taglia con «…»: qui una riga per
+  // azione, che va a capo. Aperto, ogni azione ha già la sua riga.
+  on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
+    const row = await next(e)
+    if (e.props.isExpanded) return row
+    if (!(await read($, enabled))) return row
+    const lang = await read($, language)
+    const tutte: Spiegazione[] = []
+    for (const c of e.props.calls) {
+      const s = spiega(c.tool, c.input, lang)
+      if (!s || !s.testo) continue
+      // due azioni di fila con la stessa frase: una riga sola
+      if (tutte.length > 0 && tutte[tutte.length - 1]!.testo === s.testo) continue
+      tutte.push(s)
+    }
+    if (tutte.length === 0) return row
+    // Le delicate si vedono sempre; le altre fino a MAX_GRUPPO righe in tutto.
+    const mostrate = tutte.filter((s, i) => s.attenzione || i < MAX_GRUPPO)
+    const altre = tutte.length - mostrate.length
+    const { Box, Text } = $.ui.resolve(e)
+    return (
+      <Box flexDirection="column">
+        {row}
+        <Box paddingLeft={2} flexDirection="column">
+          {mostrate.map((s, i) => (
+            <Box key={String(i)}>{frase($, e, s, lang)}</Box>
+          ))}
+          {altre > 0 ? (
             <Text dimColor wrap="wrap">
-              {riga(s, lang)}
+              {TEXT[lang].altre.replace('{n}', String(altre))}
             </Text>
-          )}
+          ) : null}
         </Box>
       </Box>
     )

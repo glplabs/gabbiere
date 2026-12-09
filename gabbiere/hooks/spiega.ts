@@ -194,6 +194,7 @@ const SHELL = new Set(['sh', 'bash', 'zsh', 'dash', 'fish', 'iex', 'invoke-expre
 
 const T = {
   piu: p('e altri {n} passi', 'and {n} more steps'),
+  unAltro: p('e un altro passo', 'and one more step'),
   poi: p(', poi ', ', then '),
   admin: p(', con i permessi di amministratore', ', with administrator rights'),
   servizio: p('Esegue un comando di servizio', 'Runs a housekeeping command'),
@@ -232,7 +233,8 @@ export function comando(cmd: string, lang: Lang): Spiegazione {
   let testo = mostrati
     .map((s, i) => (i === 0 ? s.testo : s.testo.charAt(0).toLowerCase() + s.testo.slice(1)))
     .join(T.poi[lang])
-  if (unici.length > 3) testo += ` (${fmt(T.piu, lang, { n: unici.length - 3 })})`
+  if (unici.length === 4) testo += ` (${T.unAltro[lang]})`
+  else if (unici.length > 4) testo += ` (${fmt(T.piu, lang, { n: unici.length - 3 })})`
   if (admin) testo += T.admin[lang]
   return admin || unici.some(s => s.attenzione) ? { testo, attenzione: true } : { testo }
 }
@@ -328,6 +330,7 @@ const R = {
   leggeParte: p('Legge una parte del file {x}', 'Reads part of the file {x}'),
   modifica: p('Modifica il file {x}', 'Edits the file {x}'),
   cerca: p('Cerca il testo «{x}» nei file', 'Searches the files for “{x}”'),
+  contaRighe: p('Conta le righe del file {x}', 'Counts the lines in the file {x}'),
   cercaFile: p('Cerca dei file{x}', 'Looks for files{x}'),
   cercaCancella: p('Cerca dei file e li cancella', 'Finds files and deletes them'),
   conta: p('Conta le righe o le parole di un file', 'Counts the lines or words in a file'),
@@ -514,6 +517,8 @@ function regola(c: string, w: string[], testo: string, lang: Lang): Spiegazione 
     case 'sls':
     case 'findstr': {
       const pat = dopo(w, /^-(pattern|e)$/i) ?? arg[0] ?? ''
+      // grep -c "" file: il testo vuoto trova ogni riga, quindi le conta
+      if (pat === '') return r(ha(w, '-c', '--count') ? R.contaRighe : R.legge, lang, nome(arg[1] ?? ''))
       return r(R.cerca, lang, corto(pat, 30))
     }
     case 'find':

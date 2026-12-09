@@ -32,7 +32,7 @@ test('passi, cd e filtri (IT)', () => {
   )
   expect(it('ls -la | head -20 2>&1').testo).toBe('Guarda cosa c’è in questa cartella')
   expect(it('git status && git add a.txt && git commit -m "x" && git push').testo).toBe(
-    'Guarda le modifiche nella cronologia del progetto, poi prepara i file per il salvataggio nella cronologia, poi salva le modifiche nella cronologia del progetto (e altri 1 passi)',
+    'Guarda le modifiche nella cronologia del progetto, poi prepara i file per il salvataggio nella cronologia, poi salva le modifiche nella cronologia del progetto (e un altro passo)',
   )
   expect(it('git status && git add a.txt && git commit -m "x" && git push').attenzione).toBe(true)
   expect(it('cd x').testo).toBe('Esegue un comando di servizio')

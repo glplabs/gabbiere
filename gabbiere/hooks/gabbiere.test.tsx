@@ -166,3 +166,77 @@ test('Windows in italiano: la lingua arriva da PowerShell', async ($, on) => {
     '⚠ Attenzione: Cancella dist e tutto quello che contiene',
   )
 })
+
+// --- Gruppi di azioni chiusi: una riga per azione, che va a capo -----------------
+
+function group(calls: Array<[string, unknown]>, over: Record<string, unknown> = {}) {
+  return {
+    plugin: 'gabbiere',
+    component: 'ToolGroup',
+    props: {
+      calls: calls.map(([tool, input], i) => ({
+        tool_use_id: `toolu_${i}`,
+        tool,
+        input,
+        isRunning: false,
+        isErrored: false,
+        isInterrupted: false,
+      })),
+      isActive: false,
+      isExpanded: false,
+      ...over,
+    },
+  } as any
+}
+
+async function groupLines($: any, calls: Array<[string, unknown]>, over = {}): Promise<string[]> {
+  const ui = await $.ui.mount({ ...group(calls, over), surface: 'desktop' })
+  expect(await ui.keepsBeneath()).toBe(true)
+  const out: string[] = []
+  for (const t of await ui.findAll({ type: 'Text' })) if (t.text && /↳|⚠|…/.test(t.text)) out.push(t.text)
+  await ui.unmount()
+  return out
+}
+
+test('gruppo chiuso: una riga per azione, nessuna tagliata', async ($, on) => {
+  engine(on, 'it-IT')
+  await start($)
+  const lines = await groupLines($, [
+    ['Bash', { command: 'git log --oneline -3' }],
+    ['Read', { file_path: '/a.md' }],
+    ['Bash', { command: 'git log --oneline -3' }],
+    ['Bash', { command: 'rm -rf build' }],
+  ])
+  expect(lines).toEqual([
+    '↳ Guarda le modifiche nella cronologia del progetto',
+    '⚠ Attenzione: Cancella build e tutto quello che contiene',
+  ])
+})
+
+test('gruppo aperto o Gabbiere spento: niente righe in più', async ($, on) => {
+  engine(on, 'it-IT')
+  await start($)
+  expect(await groupLines($, [['Bash', { command: 'ls' }]], { isExpanded: true })).toEqual([])
+  await cmd($, 'spegni')
+  expect(await groupLines($, [['Bash', { command: 'ls' }]])).toEqual([])
+})
+
+test('gruppo lungo: al massimo 6 righe, le delicate sempre', async ($, on) => {
+  engine(on, 'en-US')
+  await start($)
+  const calls: Array<[string, unknown]> = []
+  for (let i = 0; i < 9; i++) calls.push(['Bash', { command: `cat f${i}.txt` }])
+  calls.push(['Bash', { command: 'git push --force' }])
+  const lines = await groupLines($, calls)
+  expect(lines.length).toBe(8)
+  expect(lines[6]!.startsWith('⚠ Warning:')).toBe(true)
+  expect(lines[7]).toBe('… and 3 more actions')
+})
+
+test('grep con testo vuoto e un passo in più: frasi giuste', async ($, on) => {
+  engine(on, 'it-IT')
+  await start($)
+  expect(await line($, 'desktop', 'Bash', { command: 'grep -c "" CHANGELOG.md' })).toBe('↳ Conta le righe del file CHANGELOG.md')
+  expect(await line($, 'desktop', 'Bash', { command: 'cat a.md && ls && git add . && git commit -m x && npm install && npm test' })).toMatch(/\(e altri 3 passi\)$/)
+  expect(await line($, 'desktop', 'Bash', { command: 'grep -n x a.md && git log && ls hooks && cat p.json' })).toMatch(/\(e un altro passo\)$/)
+})
