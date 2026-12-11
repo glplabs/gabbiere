@@ -126,7 +126,7 @@ test('IT: versione nuova, aggiornamento spento → un avviso solo; GitHub letto 
   engine(on, 'it-IT', env)
   await start($)
   expect(env.fetches).toEqual(['https://raw.githubusercontent.com/glplabs/gabbiere/main/gabbiere/.claude-plugin/plugin.json'])
-  expect(notes(env)).toEqual(['Gabbiere · è uscita la 0.1.1: scrivi /gabbiere automatico e si aggiorna da solo'])
+  expect(notes(env)).toEqual(['Gabbiere · è uscita la versione 0.1.1. Per averla, e ricevere da sole anche le prossime, scrivi /gabbiere automatico.'])
   // nessun comando dell'app: solo la lingua del Mac
   expect(env.commands.every(c => c[0] === '/usr/bin/defaults')).toBe(true)
 
@@ -141,7 +141,7 @@ test('IT: versione nuova, aggiornamento spento → un avviso solo; GitHub letto 
   env.latest = '0.1.2'
   env.now = T0 + 50 * HOUR
   await tick(env)
-  expect(notes(env)[1]).toBe('Gabbiere · è uscita la 0.1.2: scrivi /gabbiere automatico e si aggiorna da solo')
+  expect(notes(env)[1]).toBe('Gabbiere · è uscita la versione 0.1.2. Per averla, e ricevere da sole anche le prossime, scrivi /gabbiere automatico.')
 })
 
 test('avvio doppio (Claude Code 2.1.334 e dopo): il lavoro dell’avvio si fa una volta sola', async ($, on) => {
@@ -155,7 +155,7 @@ test('avvio doppio (Claude Code 2.1.334 e dopo): il lavoro dell’avvio si fa un
   await start($) // e una terza volta, dopo
   expect(env.fetches.length).toBe(1) // GitHub letto una volta
   expect(env.toasts.filter(t => WELCOME.test(t)).length).toBe(1) // benvenuto una volta
-  expect(notes(env)).toEqual(['Gabbiere · è uscita la 0.1.1: scrivi /gabbiere automatico e si aggiorna da solo'])
+  expect(notes(env)).toEqual(['Gabbiere · è uscita la versione 0.1.1. Per averla, e ricevere da sole anche le prossime, scrivi /gabbiere automatico.'])
   expect(env.ticks.length).toBe(1) // un solo giro ogni 10 minuti
   expect(await cmd($)).toContain('Versione 0.1.0')
 })
@@ -172,10 +172,10 @@ test('IT: /gabbiere automatico accende l’aggiornamento come /plugin › Market
   const env = newEnv({ latest: '0.1.1' })
   engine(on, 'it-IT', env)
   await start($)
-  expect(await cmd($)).toContain('Aggiornamento automatico: spento · scrivi /gabbiere automatico per accenderlo')
+  expect(await cmd($)).toContain('Aggiornamento automatico spento: le versioni nuove non arrivano da sole. Per accenderlo scrivi /gabbiere automatico.')
 
   expect(await cmd($, 'automatico')).toBe(
-    'Aggiornamento automatico acceso: da ora Gabbiere si aggiorna da solo. La versione nuova arriva nelle chat che apri dopo; in una chat già aperta basta scrivere /reload-plugins.',
+    'Fatto: da ora Gabbiere si aggiorna da solo. Una versione nuova arriva quando riapri l’app Claude; in una chat già aperta puoi anche scrivere /reload-plugins.',
   )
   expect(env.writes.length).toBe(1)
   const written = JSON.parse(env.writes[0]!.text)
@@ -183,11 +183,11 @@ test('IT: /gabbiere automatico accende l’aggiornamento come /plugin › Market
   expect(written.gabbiere.source).toEqual({ source: 'github', repo: 'glplabs/gabbiere' }) // il resto non cambia
   expect(written.altro).toEqual({ source: { source: 'github', repo: 'x/y' } })
   const out = await cmd($)
-  expect(out).toContain('Aggiornamento automatico: acceso')
+  expect(out).toContain('Aggiornamento automatico acceso:')
   expect(out).not.toContain('è uscita') // arriverà da sola
 
   // la seconda volta non riscrive niente
-  expect(await cmd($, 'automatico')).toBe('L’aggiornamento automatico di Gabbiere è già acceso.')
+  expect(await cmd($, 'automatico')).toBe('L’aggiornamento automatico di Gabbiere è già acceso: non devi fare niente.')
   expect(env.writes.length).toBe(1)
 })
 
@@ -195,9 +195,9 @@ test('IT: spento nelle impostazioni → lo dice e non tocca i file', async ($, o
   const env = newEnv({ latest: '0.1.1', settingsAuto: false })
   engine(on, 'it-IT', env)
   await start($)
-  expect(notes(env)).toEqual(['Gabbiere · è uscita la 0.1.1: /plugin › Gabbiere › Aggiorna'])
+  expect(notes(env)).toEqual(['Gabbiere · è uscita la versione 0.1.1. Per averla scrivi /plugin, scegli Gabbiere e poi «Aggiorna».'])
   expect(await cmd($, 'automatico')).toBe(
-    'L’aggiornamento automatico è spento nelle impostazioni di Claude Code (extraKnownMarketplaces › gabbiere › autoUpdate): va acceso lì.',
+    'L’aggiornamento automatico è spento nelle impostazioni di Claude Code, e da qui non si può cambiare. Per accenderlo chiedi alla tua AI: «Accendi l’aggiornamento automatico del marketplace gabbiere nelle impostazioni di Claude Code».',
   )
   expect(env.writes).toEqual([])
 })
@@ -207,7 +207,7 @@ test('IT: non installato dal marketplace → lo dice e non tocca i file', async 
   engine(on, 'it-IT', env)
   await start($)
   expect(await cmd($, 'automatico')).toBe(
-    'Questo Gabbiere non è stato installato dal marketplace «gabbiere»: l’aggiornamento automatico non si accende da qui.',
+    'Questo Gabbiere non è stato installato dal suo marketplace (glplabs/gabbiere), quindi non si può aggiornare da solo. Per averlo, reinstallalo come spiega la guida: github.com/glplabs/gabbiere',
   )
   expect(env.writes).toEqual([])
 })
@@ -216,16 +216,18 @@ test('IT: chat rimasta indietro → avviso e /gabbiere', async ($, on) => {
   const env = newEnv({ installed: '0.1.1', latest: '0.1.1', known: { autoUpdate: true } })
   engine(on, 'it-IT', env)
   await start($)
-  expect(notes(env)).toEqual(['Gabbiere · questa chat usa la 0.1.0, è installata la 0.1.1: scrivi /reload-plugins'])
+  expect(notes(env)).toEqual(['Gabbiere · la versione 0.1.1 è già installata, ma questa chat usa ancora la 0.1.0. Per usare la nuova scrivi /reload-plugins qui, oppure apri una chat nuova.'])
   expect(await cmd($)).toBe(
     [
       'Gabbiere · cosa fa l’AI, in parole semplici',
-      'Righe sotto le azioni dell’AI: accese · scrivi /gabbiere spegni per toglierle',
+      'Acceso: sotto ogni azione dell’AI c’è una riga che spiega cosa fa. Non devi fare niente. Per toglierle scrivi /gabbiere spegni.',
+      'Le righe con ⚠ segnano un’azione delicata (cancella, pubblica, cambia il computer). Se non te l’aspettavi, scrivi all’AI: «Fermati e spiegami perché».',
       '',
-      'Gabbiere · questa chat usa la 0.1.0, è installata la 0.1.1: scrivi /reload-plugins',
-      'Versione 0.1.0',
-      'Aggiornamento automatico: acceso',
+      'Gabbiere · la versione 0.1.1 è già installata, ma questa chat usa ancora la 0.1.0. Per usare la nuova scrivi /reload-plugins qui, oppure apri una chat nuova.',
+      'Aggiornamento automatico acceso: le versioni nuove arrivano da sole, quando riapri l’app Claude. Non devi fare niente.',
+      '',
       'Gabbiere è un regalo di GLP Labs · glplabs.eu',
+      'Versione 0.1.0',
     ].join('\n'),
   )
 })
@@ -234,12 +236,12 @@ test('EN: new version, /gabbiere auto, a chat left behind', async ($, on) => {
   const env = newEnv({ latest: '0.1.1' })
   engine(on, 'en-US', env)
   await start($)
-  expect(notes(env)).toEqual(['Gabbiere · 0.1.1 is out: type /gabbiere auto and it updates by itself'])
+  expect(notes(env)).toEqual(['Gabbiere · version 0.1.1 is out. To get it, and receive the next ones by themselves, type /gabbiere auto.'])
   expect(await cmd($, 'auto')).toBe(
-    'Automatic updates are on: from now on Gabbiere updates by itself. A new version reaches the chats you open next; in a chat that is already open, type /reload-plugins.',
+    'Done: from now on Gabbiere updates by itself. A new version arrives when you reopen the Claude app; in a chat that is already open you can also type /reload-plugins.',
   )
   env.installed = '0.1.1'
-  expect(await cmd($)).toContain('Gabbiere · this chat runs 0.1.0, 0.1.1 is installed: type /reload-plugins')
+  expect(await cmd($)).toContain('Gabbiere · version 0.1.1 is already installed, but this chat still runs 0.1.0. To use the new one, type /reload-plugins here, or open a new chat.')
 })
 
 test('tutto aggiornato: nessun avviso', async ($, on) => {
@@ -249,7 +251,7 @@ test('tutto aggiornato: nessun avviso', async ($, on) => {
   expect(notes(env)).toEqual([])
   expect(
     (await cmd($)).endsWith(
-      'Versione 0.1.0\nAggiornamento automatico: spento · scrivi /gabbiere automatico per accenderlo\nGabbiere è un regalo di GLP Labs · glplabs.eu',
+      'Aggiornamento automatico spento: le versioni nuove non arrivano da sole. Per accenderlo scrivi /gabbiere automatico.\n\nGabbiere è un regalo di GLP Labs · glplabs.eu\nVersione 0.1.0',
     ),
   ).toBe(true)
 })
@@ -259,11 +261,21 @@ test('versioni di prova: 0.1.1-prova.2 dopo la prova.1, e la 0.1.1 vera dopo tut
   engine(on, 'it-IT', env)
   await start($)
   expect(notes(env)).toEqual([
-    'Gabbiere · questa chat usa la 0.1.1-prova.1, è installata la 0.1.1-prova.2: scrivi /reload-plugins',
+    'Gabbiere · la versione 0.1.1-prova.2 è già installata, ma questa chat usa ancora la 0.1.1-prova.1. Per usare la nuova scrivi /reload-plugins qui, oppure apri una chat nuova.',
   ])
   env.mine = '0.1.1-prova.2'
   env.latest = '0.1.1'
   env.now = T0 + 25 * HOUR
   await tick(env)
-  expect(notes(env)[1]).toBe('Gabbiere · è uscita la 0.1.1: scrivi /gabbiere automatico e si aggiorna da solo')
+  expect(notes(env)[1]).toBe('Gabbiere · è uscita la versione 0.1.1. Per averla, e ricevere da sole anche le prossime, scrivi /gabbiere automatico.')
+})
+
+test('ultima versione nota: «Tutto a posto» e la versione in fondo', async ($, on) => {
+  const env = newEnv({ latest: '0.1.0', known: { autoUpdate: true } })
+  engine(on, 'it-IT', env)
+  await start($)
+  expect(notes(env)).toEqual([])
+  const out = await cmd($)
+  expect(out).toContain('Tutto a posto: hai l’ultima versione.')
+  expect(out.split('\n').at(-1)).toBe('Versione 0.1.0')
 })

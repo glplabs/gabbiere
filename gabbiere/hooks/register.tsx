@@ -37,68 +37,78 @@ function frase($: EngineInterface, e: Parameters<EngineInterface['ui']['resolve'
 
 const TEXT = {
   it: {
-    cmdDescription: 'Le righe di Gabbiere: accenderle, spegnerle, aggiornamenti',
+    cmdDescription: 'Gabbiere: vedi se è acceso e aggiornato, accendilo o spegnilo',
     cmdHint: '[spegni | accendi | automatico]',
     cmdTitle: 'Gabbiere · cosa fa l’AI, in parole semplici',
     altre: '… e altre {n} azioni',
-    on: 'Righe sotto le azioni dell’AI: accese · scrivi /gabbiere spegni per toglierle',
-    off: 'Righe sotto le azioni dell’AI: spente · scrivi /gabbiere accendi per rimetterle',
-    turnedOn: 'Gabbiere è acceso: sotto le azioni dell’AI torna la riga che le spiega.',
-    turnedOff: 'Gabbiere è spento: niente più righe sotto le azioni. Per rimetterle scrivi /gabbiere accendi.',
-    welcome: 'Gabbiere è attivo: sotto le azioni dell’AI trovi una riga che spiega cosa fa · un regalo di GLP Labs',
+    on: 'Acceso: sotto ogni azione dell’AI c’è una riga che spiega cosa fa. Non devi fare niente. Per toglierle scrivi /gabbiere spegni.',
+    off: 'Spento: sotto le azioni dell’AI non c’è nessuna riga. Per rimetterle scrivi /gabbiere accendi.',
+    warn: 'Le righe con ⚠ segnano un’azione delicata (cancella, pubblica, cambia il computer). Se non te l’aspettavi, scrivi all’AI: «Fermati e spiegami perché».',
+    turnedOn: 'Gabbiere è acceso: sotto ogni azione dell’AI torna la riga che spiega cosa fa.',
+    turnedOff: 'Gabbiere è spento: sotto le azioni dell’AI non c’è più nessuna riga. Per rimetterle scrivi /gabbiere accendi.',
+    welcome: 'Gabbiere è attivo: sotto ogni azione dell’AI trovi una riga che spiega cosa fa. Non devi fare niente. Per vedere lo stato scrivi /gabbiere · un regalo di GLP Labs',
     gift: 'Gabbiere è un regalo di GLP Labs · glplabs.eu',
     stale: (mine: string, inst: string) =>
-      `Gabbiere · questa chat usa la ${mine}, è installata la ${inst}: scrivi /reload-plugins`,
-    newer: (v: string) => `Gabbiere · è uscita la ${v}: /plugin › Gabbiere › Aggiorna`,
-    newerAuto: (v: string) => `Gabbiere · è uscita la ${v}: scrivi /gabbiere automatico e si aggiorna da solo`,
+      `Gabbiere · la versione ${inst} è già installata, ma questa chat usa ancora la ${mine}. Per usare la nuova scrivi /reload-plugins qui, oppure apri una chat nuova.`,
+    newer: (v: string) =>
+      `Gabbiere · è uscita la versione ${v}. Per averla scrivi /plugin, scegli Gabbiere e poi «Aggiorna».`,
+    newerAuto: (v: string) =>
+      `Gabbiere · è uscita la versione ${v}. Per averla, e ricevere da sole anche le prossime, scrivi /gabbiere automatico.`,
+    allGood: 'Tutto a posto: hai l’ultima versione.',
     cmdVersion: (v: string) => `Versione ${v}`,
     cmdAuto: {
-      on: 'Aggiornamento automatico: acceso',
-      off: 'Aggiornamento automatico: spento · scrivi /gabbiere automatico per accenderlo',
-      'settings-off': 'Aggiornamento automatico: spento nelle impostazioni di Claude Code',
+      on: 'Aggiornamento automatico acceso: le versioni nuove arrivano da sole, quando riapri l’app Claude. Non devi fare niente.',
+      off: 'Aggiornamento automatico spento: le versioni nuove non arrivano da sole. Per accenderlo scrivi /gabbiere automatico.',
+      'settings-off':
+        'Aggiornamento automatico spento nelle impostazioni di Claude Code. Per accenderlo chiedi alla tua AI: «Accendi l’aggiornamento automatico del marketplace gabbiere nelle impostazioni di Claude Code».',
       missing: '',
     },
     autoDone:
-      'Aggiornamento automatico acceso: da ora Gabbiere si aggiorna da solo. La versione nuova arriva nelle chat che apri dopo; in una chat già aperta basta scrivere /reload-plugins.',
-    autoAlready: 'L’aggiornamento automatico di Gabbiere è già acceso.',
+      'Fatto: da ora Gabbiere si aggiorna da solo. Una versione nuova arriva quando riapri l’app Claude; in una chat già aperta puoi anche scrivere /reload-plugins.',
+    autoAlready: 'L’aggiornamento automatico di Gabbiere è già acceso: non devi fare niente.',
     autoSettingsOff:
-      'L’aggiornamento automatico è spento nelle impostazioni di Claude Code (extraKnownMarketplaces › gabbiere › autoUpdate): va acceso lì.',
+      'L’aggiornamento automatico è spento nelle impostazioni di Claude Code, e da qui non si può cambiare. Per accenderlo chiedi alla tua AI: «Accendi l’aggiornamento automatico del marketplace gabbiere nelle impostazioni di Claude Code».',
     autoMissing:
-      'Questo Gabbiere non è stato installato dal marketplace «gabbiere»: l’aggiornamento automatico non si accende da qui.',
+      'Questo Gabbiere non è stato installato dal suo marketplace (glplabs/gabbiere), quindi non si può aggiornare da solo. Per averlo, reinstallalo come spiega la guida: github.com/glplabs/gabbiere',
     autoError:
-      'Non è stato possibile accendere l’aggiornamento automatico. Si può aggiornare a mano: /plugin › Gabbiere › Aggiorna.',
+      'Non sono riuscito ad accendere l’aggiornamento automatico. Puoi aggiornare a mano: scrivi /plugin, scegli Gabbiere e poi «Aggiorna».',
   },
   en: {
-    cmdDescription: 'Gabbiere’s lines: turn them on or off, updates',
+    cmdDescription: 'Gabbiere: see if it’s on and up to date, turn it on or off',
     cmdHint: '[off | on | auto]',
     cmdTitle: 'Gabbiere · what the AI is doing, in plain words',
     altre: '… and {n} more actions',
-    on: 'Lines under the AI’s actions: on · type /gabbiere off to hide them',
-    off: 'Lines under the AI’s actions: off · type /gabbiere on to bring them back',
+    on: 'On: under each AI action there’s a line saying what it does. Nothing to do. To hide them, type /gabbiere off.',
+    off: 'Off: there are no lines under the AI’s actions. To bring them back, type /gabbiere on.',
+    warn: 'Lines with ⚠ mark a delicate action (deleting, publishing, changing the computer). If you didn’t expect it, tell the AI: “Stop and explain why.”',
     turnedOn: 'Gabbiere is on: the line explaining each AI action is back.',
-    turnedOff: 'Gabbiere is off: no more lines under the actions. To bring them back, type /gabbiere on.',
-    welcome: 'Gabbiere is on: under each AI action there’s a line saying what it does · a gift from GLP Labs',
+    turnedOff: 'Gabbiere is off: there are no more lines under the AI’s actions. To bring them back, type /gabbiere on.',
+    welcome: 'Gabbiere is on: under each AI action there’s a line saying what it does. Nothing to do. To see its status, type /gabbiere · a gift from GLP Labs',
     gift: 'Gabbiere is a gift from GLP Labs · glplabs.eu',
     stale: (mine: string, inst: string) =>
-      `Gabbiere · this chat runs ${mine}, ${inst} is installed: type /reload-plugins`,
-    newer: (v: string) => `Gabbiere · ${v} is out: /plugin › Gabbiere › Update`,
-    newerAuto: (v: string) => `Gabbiere · ${v} is out: type /gabbiere auto and it updates by itself`,
+      `Gabbiere · version ${inst} is already installed, but this chat still runs ${mine}. To use the new one, type /reload-plugins here, or open a new chat.`,
+    newer: (v: string) =>
+      `Gabbiere · version ${v} is out. To get it, type /plugin, pick Gabbiere, then “Update”.`,
+    newerAuto: (v: string) =>
+      `Gabbiere · version ${v} is out. To get it, and receive the next ones by themselves, type /gabbiere auto.`,
+    allGood: 'All good: you have the latest version.',
     cmdVersion: (v: string) => `Version ${v}`,
     cmdAuto: {
-      on: 'Automatic updates: on',
-      off: 'Automatic updates: off · type /gabbiere auto to turn them on',
-      'settings-off': 'Automatic updates: off in the Claude Code settings',
+      on: 'Automatic updates on: new versions arrive by themselves when you reopen the Claude app. Nothing to do.',
+      off: 'Automatic updates off: new versions don’t arrive by themselves. To turn them on, type /gabbiere auto.',
+      'settings-off':
+        'Automatic updates are off in the Claude Code settings. To turn them on, ask your AI: “Turn on automatic updates for the gabbiere marketplace in the Claude Code settings.”',
       missing: '',
     },
     autoDone:
-      'Automatic updates are on: from now on Gabbiere updates by itself. A new version reaches the chats you open next; in a chat that is already open, type /reload-plugins.',
-    autoAlready: 'Automatic updates for Gabbiere are already on.',
+      'Done: from now on Gabbiere updates by itself. A new version arrives when you reopen the Claude app; in a chat that is already open you can also type /reload-plugins.',
+    autoAlready: 'Automatic updates for Gabbiere are already on: nothing to do.',
     autoSettingsOff:
-      'Automatic updates are off in the Claude Code settings (extraKnownMarketplaces › gabbiere › autoUpdate): turn them on there.',
+      'Automatic updates are off in the Claude Code settings, and that can’t be changed from here. To turn them on, ask your AI: “Turn on automatic updates for the gabbiere marketplace in the Claude Code settings.”',
     autoMissing:
-      'This Gabbiere was not installed from the “gabbiere” marketplace, so automatic updates can’t be turned on from here.',
+      'This Gabbiere wasn’t installed from its marketplace (glplabs/gabbiere), so it can’t update by itself. To get that, reinstall it as the guide explains: github.com/glplabs/gabbiere',
     autoError:
-      'Automatic updates could not be turned on. You can update by hand: /plugin › Gabbiere › Update.',
+      'I couldn’t turn on automatic updates. You can update by hand: type /plugin, pick Gabbiere, then “Update”.',
   },
 } as const
 
@@ -245,6 +255,12 @@ async function lookForUpdates($: EngineInterface, offline = false): Promise<void
   await update($, versions, () => ({ mine, installed, latest, auto }))
 }
 
+/** Si sa che è l'ultima: la versione su GitHub è nota e non più nuova di quella in uso. */
+function upToDate(v: Versions): boolean {
+  const here = v.installed ?? v.mine
+  return !!here && !!v.latest && !isNewer(v.latest, here) && !(v.mine && isNewer(v.installed, v.mine))
+}
+
 /** L'avviso sugli aggiornamenti, se serve: prima la chat rimasta indietro, poi la versione nuova. */
 function updateNote(v: Versions, lang: Lang): string | undefined {
   const t = TEXT[lang]
@@ -349,12 +365,18 @@ export const register: Register = on => {
       text: [
         t.cmdTitle,
         (await read($, enabled)) ? t.on : t.off,
+        t.warn,
         '',
-        ...(note ? [note] : []),
-        ...(v.mine ? [t.cmdVersion(v.mine)] : []),
+        // Aggiornamenti: cosa fare, oppure «tutto a posto» quando si sa che è l'ultima.
+        ...(note ? [note] : upToDate(v) ? [t.allGood] : []),
         ...(autoLine ? [autoLine] : []),
+        '',
         t.gift,
-      ].join('\n'),
+        // La versione in fondo, letta dal plugin.json di questa copia di Gabbiere.
+        ...(v.mine ? [t.cmdVersion(v.mine)] : []),
+      ]
+        .filter((x, i, all) => x !== '' || (i > 0 && all[i - 1] !== ''))
+        .join('\n'),
     }
   })
 

@@ -197,7 +197,7 @@ const T = {
   unAltro: p('e un altro passo', 'and one more step'),
   poi: p(', poi ', ', then '),
   admin: p(', con i permessi di amministratore', ', with administrator rights'),
-  servizio: p('Esegue un comando di servizio', 'Runs a housekeeping command'),
+  servizio: p('Fa un piccolo passaggio di preparazione', 'Does a small setup step'),
   scaricaEsegue: p('Scarica un programma da internet e lo esegue subito', 'Downloads a program from the internet and runs it right away'),
   scrive: p('Scrive il file {f}', 'Writes the file {f}'),
   aggiunge: p('Aggiunge del testo al file {f}', 'Adds text to the file {f}'),

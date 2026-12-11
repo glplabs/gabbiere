@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4 — December 11, 2026
+
+- Clearer for everyone. Every message now says what it means and whether you need to do anything: “Nothing to do” when all is fine, otherwise exactly what to type. No more settings names or bare numbers: where only the Claude Code settings can help, it tells you what to ask your AI.
+- `/gabbiere` now says *All good: you have the latest version* when nothing is needed, explains what lines with ⚠ mean (if you didn't expect one, tell the AI “Stop and explain why”), and shows **Version X.Y.Z** at the bottom, read from the plugin itself.
+- New update notices: they say which version is out and what to type to get it. A new version arrives when you reopen the Claude app.
+- “Runs a housekeeping command” now reads “Does a small setup step”.
+- Guide: new sections “What to do when you see ⚠”, “What /gabbiere shows” and “Words you'll see”, in English and Italian.
+- Tests: 33 automatic tests pass (one new on “All good” and the version at the bottom). `claude plugin validate` passes with no warnings.
+
 ## 0.1.3 — December 9, 2026
 
 - When the app folds several actions into one group (“Ran 2 commands…”), Gabbiere now writes one line per action under it, wrapping onto the next rows. Before, the app put the sentences in a row on a single line and cut it with “…”. At most 6 lines, then “… and N more actions”; delicate actions (⚠) always show.
@@ -31,6 +40,15 @@
 ---
 
 ## Versioni (italiano)
+
+### 0.1.4 — 11 dicembre 2026
+
+- Più chiaro per tutti. Ogni messaggio ora dice cosa vuol dire e se devi fare qualcosa: «Non devi fare niente» quando è tutto a posto, altrimenti cosa scrivere esattamente. Niente più nomi di impostazioni o numeri senza spiegazione: dove servono le impostazioni di Claude Code, dice cosa chiedere alla tua AI.
+- `/gabbiere` ora dice *Tutto a posto: hai l'ultima versione* quando non serve niente, spiega cosa vogliono dire le righe con ⚠ (se non te l'aspettavi, scrivi all'AI «Fermati e spiegami perché») e mostra in fondo **Versione X.Y.Z**, letta dal plugin.
+- Avvisi di aggiornamento nuovi: dicono quale versione è uscita e cosa scrivere per averla. Una versione nuova arriva quando riapri l'app Claude.
+- «Esegue un comando di servizio» ora si legge «Fa un piccolo passaggio di preparazione».
+- Guida: sezioni nuove «Quando vedi ⚠», «Cosa mostra /gabbiere» e «Parole che incontri», in italiano e in inglese.
+- Prove: 33 prove automatiche passate (una nuova su «Tutto a posto» e la versione in fondo). `claude plugin validate` passato senza avvisi.
 
 ### 0.1.3 — 9 dicembre 2026
 

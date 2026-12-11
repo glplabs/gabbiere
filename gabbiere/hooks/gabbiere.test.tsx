@@ -110,7 +110,7 @@ test('benvenuto una volta sola', async ($, on) => {
   await start($)
   await start($)
   expect(env.toasts).toEqual([
-    'Gabbiere è attivo: sotto le azioni dell’AI trovi una riga che spiega cosa fa · un regalo di GLP Labs',
+    'Gabbiere è attivo: sotto ogni azione dell’AI trovi una riga che spiega cosa fa. Non devi fare niente. Per vedere lo stato scrivi /gabbiere · un regalo di GLP Labs',
   ])
 })
 
@@ -120,20 +120,21 @@ test('IT: /gabbiere spegni e accendi; resta spento nelle chat che si aprono dopo
   expect(await cmd($)).toBe(
     [
       'Gabbiere · cosa fa l’AI, in parole semplici',
-      'Righe sotto le azioni dell’AI: accese · scrivi /gabbiere spegni per toglierle',
+      'Acceso: sotto ogni azione dell’AI c’è una riga che spiega cosa fa. Non devi fare niente. Per toglierle scrivi /gabbiere spegni.',
+      'Le righe con ⚠ segnano un’azione delicata (cancella, pubblica, cambia il computer). Se non te l’aspettavi, scrivi all’AI: «Fermati e spiegami perché».',
       '',
       'Gabbiere è un regalo di GLP Labs · glplabs.eu',
     ].join('\n'),
   )
   expect(await cmd($, 'spegni')).toBe(
-    'Gabbiere è spento: niente più righe sotto le azioni. Per rimetterle scrivi /gabbiere accendi.',
+    'Gabbiere è spento: sotto le azioni dell’AI non c’è più nessuna riga. Per rimetterle scrivi /gabbiere accendi.',
   )
   expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe(undefined)
-  expect(await cmd($)).toContain('Righe sotto le azioni dell’AI: spente · scrivi /gabbiere accendi per rimetterle')
+  expect(await cmd($)).toContain('Spento: sotto le azioni dell’AI non c’è nessuna riga. Per rimetterle scrivi /gabbiere accendi.')
   // una chat nuova trova Gabbiere spento
   await start($)
   expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe(undefined)
-  expect(await cmd($, 'Accendi')).toBe('Gabbiere è acceso: sotto le azioni dell’AI torna la riga che le spiega.')
+  expect(await cmd($, 'Accendi')).toBe('Gabbiere è acceso: sotto ogni azione dell’AI torna la riga che spiega cosa fa.')
   expect(await line($, 'desktop', 'Bash', { command: 'rm x' })).toBe('⚠ Attenzione: Cancella x')
   expect(env.store.get('off')).toBe(false)
 })
@@ -141,7 +142,7 @@ test('IT: /gabbiere spegni e accendi; resta spento nelle chat che si aprono dopo
 test('EN: /gabbiere off and on', async ($, on) => {
   engine(on, 'en-US')
   await start($)
-  expect(await cmd($, 'off')).toBe('Gabbiere is off: no more lines under the actions. To bring them back, type /gabbiere on.')
+  expect(await cmd($, 'off')).toBe('Gabbiere is off: there are no more lines under the AI’s actions. To bring them back, type /gabbiere on.')
   expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe(undefined)
   expect(await cmd($, 'on')).toBe('Gabbiere is on: the line explaining each AI action is back.')
   expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe('↳ Looks at what’s in this folder')

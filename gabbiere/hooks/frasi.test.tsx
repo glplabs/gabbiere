@@ -35,7 +35,7 @@ test('passi, cd e filtri (IT)', () => {
     'Guarda le modifiche nella cronologia del progetto, poi prepara i file per il salvataggio nella cronologia, poi salva le modifiche nella cronologia del progetto (e un altro passo)',
   )
   expect(it('git status && git add a.txt && git commit -m "x" && git push').attenzione).toBe(true)
-  expect(it('cd x').testo).toBe('Esegue un comando di servizio')
+  expect(it('cd x').testo).toBe('Fa un piccolo passaggio di preparazione')
   // il testo di un «here document» non sono comandi
   expect(it("python3 - <<'EOF'\nimport os\nrm = 1\nprint(rm)\nEOF")).toEqual({
     testo: 'Esegue un piccolo programma scritto al momento (Python)',
@@ -167,5 +167,5 @@ test('gli altri strumenti dell’AI', () => {
     testo: 'Usa un collegamento esterno: read',
   })
   expect(spiega('UnStrumentoNuovo', {}, 'it')).toBe(null)
-  expect(spiega('Bash', undefined, 'it')).toEqual({ testo: 'Esegue un comando di servizio' })
+  expect(spiega('Bash', undefined, 'it')).toEqual({ testo: 'Fa un piccolo passaggio di preparazione' })
 })
