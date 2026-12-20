@@ -148,7 +148,7 @@ test('EN: /gabbiere off and on', async ($, on) => {
   expect(await line($, 'desktop', 'Bash', { command: 'ls' })).toBe('↳ Looks at what’s in this folder')
 })
 
-test('Windows in italiano: la lingua arriva da PowerShell', async ($, on) => {
+test('Windows in italiano: la lingua arriva dal registro', async ($, on) => {
   on('clock.now', () => ({ value: T0 }))
   on('clock.after', () => new Promise(() => undefined))
   on('clock.every', () => new Promise(() => undefined))
@@ -158,7 +158,7 @@ test('Windows in italiano: la lingua arriva da PowerShell', async ($, on) => {
   on('ui.toast', () => ({ value: undefined }))
   on('process.run', (_, e) => {
     if (e.argv[0] === '/usr/bin/defaults') return { deny: 'non c’è su Windows' }
-    return { value: { exitCode: 0, stdout: 'it-IT\r\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+    return { value: { exitCode: 0, stdout: '\r\nHKEY_CURRENT_USER\\Control Panel\\International\r\n    LocaleName    REG_SZ    it-IT\r\n\r\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.register', (_, e) => ({ value: { command: e.name } }))

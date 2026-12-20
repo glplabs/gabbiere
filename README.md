@@ -100,7 +100,7 @@ From the app: **Plugins** › Gabbiere › **⋯** › remove. From a terminal s
 ## What it runs, reads and sends
 
 - It reads the actions the AI asks Claude Code to run (the command and its input), only to write the line under them. It doesn't read your messages, your files or your Claude login, and it keeps nothing of what it reads.
-- Once per session it checks your system language, to speak Italian if your computer is in Italian and English otherwise: on a Mac it runs `/usr/bin/defaults read -g AppleLanguages`, on Windows `powershell.exe -NoProfile -Command (Get-UICulture).Name`, on Linux it reads `LANG`.
+- Once per session it checks your system language, to speak Italian if your computer is in Italian and English otherwise: on a Mac it runs `/usr/bin/defaults read -g AppleLanguages`, on Windows `reg query "HKCU\Control Panel\International" /v LocaleName` (read only), on Linux it reads `LANG`.
 - It keeps a few small values on your computer: whether the lines are on, whether it already showed the welcome and the update notice, and when it last looked for a new version.
 - It reads, and never writes, two Claude Code files in `~/.claude/plugins`: `installed_plugins.json`, to know which version is installed and where it was installed from, and, only if installed from GitHub, `known_marketplaces.json`, to know whether automatic updates are on. It writes no files at all.
 - Only if you installed it from GitHub (`glplabs/gabbiere`), once a day it reads the latest version number from GitHub (`raw.githubusercontent.com/glplabs/gabbiere/main/gabbiere/.claude-plugin/plugin.json`). It sends nothing about you or your work: it only reads that number. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turns the check off. No server, no analytics.
