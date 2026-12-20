@@ -8,10 +8,12 @@ export type Versions = {
   mine?: string
   /** La versione installata sul computer (può essere più nuova di questa chat). */
   installed?: string
-  /** L'ultima versione pubblicata su GitHub. */
+  /** L'ultima versione pubblicata su GitHub (solo se installato da GitHub). */
   latest?: string
-  /** L'aggiornamento automatico: on, off, settings-off (spento nelle impostazioni), missing (non da marketplace). */
-  auto?: 'on' | 'off' | 'settings-off' | 'missing'
+  /** Da dove viene: github = dal marketplace glplabs/gabbiere; other = libreria di Claude, altro marketplace o cartella di prova. */
+  source?: 'github' | 'other'
+  /** Solo per chi l'ha installato da GitHub: on, off, settings-off (spento nelle impostazioni). */
+  auto?: 'on' | 'off' | 'settings-off'
 }
 
 declare module 'claude-code' {

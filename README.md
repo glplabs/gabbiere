@@ -35,7 +35,7 @@ Type `/gabbiere` in the chat. You get a few lines, each saying what it means and
 - **On** or **Off**: whether the lines are showing. Off: type `/gabbiere on`.
 - **What ⚠ means**, as above.
 - **Updates**: *All good: you have the latest version* when nothing is needed; otherwise what to type to get the new version.
-- **Automatic updates on or off**: on, nothing to do; off, type `/gabbiere auto`.
+- **Automatic updates on or off** (only if you installed from GitHub): on, nothing to do; off, it tells you how to turn them on from `/plugin`.
 - **Version X.Y.Z** at the bottom: the version of Gabbiere you are using, read from the plugin itself.
 
 ## Examples
@@ -65,7 +65,7 @@ Type `/gabbiere` in the chat. You get a few lines, each saying what it means and
 2. Click **Add** › **Add marketplace** › **Add from a repository**, and enter `glplabs/gabbiere`.
 3. Next to Gabbiere, click **Add to this computer**, then **Continue**. Claude warns that plugins can run code: Gabbiere only checks your system language (see below) and sends nothing about you anywhere.
 4. Open a new session: the lines appear under the AI's actions.
-5. Type `/gabbiere auto` once, so Gabbiere keeps itself up to date (see Updates).
+5. Turn on automatic updates once, so Gabbiere keeps itself up to date (see Updates).
 
 **From a terminal session:**
 
@@ -79,11 +79,9 @@ From the app: **Plugins** › Gabbiere › **⋯** › remove. From a terminal s
 
 ## Updates
 
-Claude Code keeps automatic updates off for every plugin marketplace that isn't Anthropic's, and only you can turn them on: the author of a plugin can't.
-
-- **Once:** type `/gabbiere auto` (in Italian, `/gabbiere automatico`). Gabbiere turns on automatic updates for its marketplace, the same switch as `/plugin` › Marketplaces in a terminal session. From then on new versions download by themselves and arrive when you reopen the Claude app. A chat that is already open keeps the version it started with, which keeps working; type `/reload-plugins` there to switch now.
-- **What it tells you:** when a new version is out and automatic updates are off, a short notice says so, once. When a chat is still running an older version than the one installed, a notice says that too.
-- **By hand, from the app:** **Plugins** › **Add** › **Manage marketplaces** › **⋯** next to gabbiere › **Check for updates**, then **Plugins** › Gabbiere › **Update**.
+- **Installed from Claude's plugin library or another marketplace:** updates come from there. Gabbiere never goes online and shows no notice about new versions. If a chat is still running an older version than the one installed, it tells you to type `/reload-plugins`.
+- **Installed from GitHub (`glplabs/gabbiere`):** Claude Code keeps automatic updates off for every marketplace that isn't Anthropic's, and only you can turn them on. Once: type `/plugin`, go to the marketplaces, pick gabbiere and turn on auto-update (in the desktop app: **Plugins** › **Add** › **Manage marketplaces** › **⋯** next to gabbiere). From then on new versions arrive by themselves when you reopen the Claude app. Until you do, a short notice says when a new version is out, once, and how to get it: `/plugin` › Gabbiere › **Update**.
+- A chat that is already open keeps the version it started with, which keeps working; type `/reload-plugins` there to switch now.
 
 ## Words you'll see
 
@@ -104,23 +102,23 @@ Claude Code keeps automatic updates off for every plugin marketplace that isn't 
 - It reads the actions the AI asks Claude Code to run (the command and its input), only to write the line under them. It doesn't read your messages, your files or your Claude login, and it keeps nothing of what it reads.
 - Once per session it checks your system language, to speak Italian if your computer is in Italian and English otherwise: on a Mac it runs `/usr/bin/defaults read -g AppleLanguages`, on Windows `powershell.exe -NoProfile -Command (Get-UICulture).Name`, on Linux it reads `LANG`.
 - It keeps a few small values on your computer: whether the lines are on, whether it already showed the welcome and the update notice, and when it last looked for a new version.
-- It reads two Claude Code files in `~/.claude/plugins`: `installed_plugins.json`, to know which version is installed, and `known_marketplaces.json`, to know whether automatic updates are on. It writes `known_marketplaces.json` only when you type `/gabbiere auto`, and changes only Gabbiere's `autoUpdate`.
-- Once a day it reads the latest version number from GitHub (`raw.githubusercontent.com/glplabs/gabbiere/main/gabbiere/.claude-plugin/plugin.json`). It sends nothing about you or your work: it only reads that number. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turns the check off. No server, no analytics.
+- It reads, and never writes, two Claude Code files in `~/.claude/plugins`: `installed_plugins.json`, to know which version is installed and where it was installed from, and, only if installed from GitHub, `known_marketplaces.json`, to know whether automatic updates are on. It writes no files at all.
+- Only if you installed it from GitHub (`glplabs/gabbiere`), once a day it reads the latest version number from GitHub (`raw.githubusercontent.com/glplabs/gabbiere/main/gabbiere/.claude-plugin/plugin.json`). It sends nothing about you or your work: it only reads that number. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turns the check off. No server, no analytics.
 - The first time it starts it shows one short welcome line, once.
 
 ## Italiano
 
-Gabbiere è un plugin gratuito di GLP Labs per Claude Code (scheda Code dell'app Claude, Terminale, VS Code). Sotto ogni azione dell'AI aggiunge una riga che dice, in parole semplici, cosa fa: `↳ Installa i pacchetti del progetto da internet, poi avvia lo script «build» del progetto`. Le azioni delicate iniziano con **⚠ Attenzione:** (cancellare file, pubblicare online, permessi di amministratore, scaricare ed eseguire subito un programma, collegarsi a un altro computer, chiudere programmi, annullare modifiche, cambiare impostazioni del sistema): `⚠ Attenzione: Cancella 3 file nella cartella dist`. La parola c'è perché nell'app il colore arancione non si vede. Niente riga per leggere, creare e modificare i file: l'app scrive già «Letto», «Creato», «Modificato». Capisce anche i comandi di Windows e PowerShell. Usa regole fisse, non l'AI: non costa niente e non consuma i limiti. `/gabbiere spegni` toglie le righe, `/gabbiere accendi` le rimette, `/gabbiere` dice se sono accese, la versione e se l'aggiornamento automatico è acceso. Parla italiano se il computer è in italiano. Spiega e basta: non blocca niente (per fermare le azioni sbagliate delle AI c'è Guardiano, app per Mac di GLP Labs). Funziona dove gira Claude Code: Mac, Windows e Linux (provato su Mac); non nella chat normale di claude.ai. Va bene con qualsiasi piano di Claude. Il nome viene dal gabbiere, il marinaio di vedetta in cima all'albero. Quando l'app raccoglie più azioni in un gruppo, Gabbiere scrive sotto una riga per ogni azione.
+Gabbiere è un plugin gratuito di GLP Labs per Claude Code (scheda Code dell'app Claude, Terminale, VS Code). Sotto ogni azione dell'AI aggiunge una riga che dice, in parole semplici, cosa fa: `↳ Installa i pacchetti del progetto da internet, poi avvia lo script «build» del progetto`. Le azioni delicate iniziano con **⚠ Attenzione:** (cancellare file, pubblicare online, permessi di amministratore, scaricare ed eseguire subito un programma, collegarsi a un altro computer, chiudere programmi, annullare modifiche, cambiare impostazioni del sistema): `⚠ Attenzione: Cancella 3 file nella cartella dist`. La parola c'è perché nell'app il colore arancione non si vede. Niente riga per leggere, creare e modificare i file: l'app scrive già «Letto», «Creato», «Modificato». Capisce anche i comandi di Windows e PowerShell. Usa regole fisse, non l'AI: non costa niente e non consuma i limiti. `/gabbiere spegni` toglie le righe, `/gabbiere accendi` le rimette, `/gabbiere` mostra un breve riepilogo. Parla italiano se il computer è in italiano. Spiega e basta: non blocca niente (per fermare le azioni sbagliate delle AI c'è Guardiano, app per Mac di GLP Labs). Funziona dove gira Claude Code: Mac, Windows e Linux (provato su Mac); non nella chat normale di claude.ai. Va bene con qualsiasi piano di Claude. Il nome viene dal gabbiere, il marinaio di vedetta in cima all'albero. Quando l'app raccoglie più azioni in un gruppo, Gabbiere scrive sotto una riga per ogni azione.
 
 **Quando vedi ⚠:** se te l'aspettavi (hai chiesto di pubblicare, e la riga dice che pubblica), non devi fare niente. Se non te l'aspettavi, scrivi all'AI: *«Fermati e spiegami perché»*. Gabbiere spiega e basta: non blocca niente.
 
-**Cosa mostra `/gabbiere`:** scrivilo nella chat. Ogni riga dice cosa vuol dire e se devi fare qualcosa: **Acceso** o **Spento** (spento: scrivi `/gabbiere accendi`); cosa vuol dire ⚠; gli aggiornamenti (*Tutto a posto: hai l'ultima versione* quando non serve niente, altrimenti cosa scrivere per avere la nuova); l'aggiornamento automatico acceso (niente da fare) o spento (scrivi `/gabbiere automatico`); in fondo **Versione X.Y.Z**, la versione di Gabbiere che stai usando, letta dal plugin.
+**Cosa mostra `/gabbiere`:** scrivilo nella chat. Ogni riga dice cosa vuol dire e se devi fare qualcosa: **Acceso** o **Spento** (spento: scrivi `/gabbiere accendi`); cosa vuol dire ⚠; gli aggiornamenti (*Tutto a posto: hai l'ultima versione* quando non serve niente, altrimenti cosa scrivere per avere la nuova); solo se l'hai installato da GitHub, l'aggiornamento automatico acceso (niente da fare) o spento (dice come accenderlo da `/plugin`); in fondo **Versione X.Y.Z**, la versione di Gabbiere che stai usando, letta dal plugin.
 
 **Installare dall'app Claude, senza Terminale:** **Plugin** (nella barra a sinistra) › **Aggiungi** › **Aggiungi marketplace** › **Aggiungi da un repository** › scrivi `glplabs/gabbiere` › accanto a Gabbiere **Aggiungi a questo computer** › **Continua**. L'avviso che «potrebbe eseguire codice» compare per tutti i plugin di questo tipo: Gabbiere legge solo la lingua del computer e non manda niente di tuo. Poi apri una sessione nuova.
 
 **Disinstallare:** Plugin › Gabbiere › ⋯ › Rimuovi. Per toglierlo solo per un po', senza disinstallarlo: `/gabbiere spegni`.
 
-**Aggiornamenti:** per i plugin che non vengono da Anthropic, Claude Code tiene spento l'aggiornamento automatico e solo tu puoi accenderlo. Scrivi una volta `/gabbiere automatico`: da lì le versioni nuove arrivano da sole quando riapri l'app Claude. Una chat già aperta tiene la sua versione, che continua a funzionare; per passare subito alla nuova scrivi lì `/reload-plugins`. Un avviso breve, una volta sola, dice quando esce una versione nuova e quando una chat è rimasta indietro. A mano, dall'app: Plugin › Aggiungi › Gestisci marketplace › ⋯ accanto a gabbiere › Verifica aggiornamenti, poi Plugin › Gabbiere › Aggiorna.
+**Aggiornamenti:** se l'hai installato dalla libreria dei plugin di Claude o da un altro marketplace, gli aggiornamenti arrivano da lì: Gabbiere non va mai in rete e non dà avvisi sulle versioni nuove. Se l'hai installato da GitHub (`glplabs/gabbiere`), Claude Code tiene spento l'aggiornamento automatico e solo tu puoi accenderlo, una volta: scrivi `/plugin`, vai ai marketplace, scegli gabbiere e accendi l'aggiornamento automatico (nell'app: Plugin › Aggiungi › Gestisci marketplace › ⋯ accanto a gabbiere). Da lì le versioni nuove arrivano da sole quando riapri l'app Claude; finché è spento, un avviso breve, una volta sola, dice quando esce una versione nuova e come averla (`/plugin` › Gabbiere › Aggiorna). In tutti i casi una chat già aperta tiene la sua versione, che continua a funzionare; per passare subito alla nuova scrivi lì `/reload-plugins`.
 
 **Parole che incontri:**
 
@@ -136,7 +134,7 @@ Gabbiere è un plugin gratuito di GLP Labs per Claude Code (scheda Code dell'app
 - **Docker, database, API, Portachiavi, registro di Windows**: strumenti e posti del computer o di internet che l'AI può usare; la riga dice cosa ci fa. Nel dubbio chiedi alla tua AI: *«Che cos'è e si può fare senza rischi?»*
 - **`/reload-plugins`**: fa usare a una chat aperta i plugin installati più nuovi, senza riaprire l'app.
 
-**Cosa legge e cosa manda:** legge solo le azioni che l'AI chiede di eseguire, per scrivere la riga, e non le conserva; non legge i tuoi messaggi, i tuoi file né il tuo accesso a Claude. In rete legge soltanto, una volta al giorno, il numero dell'ultima versione su GitHub: non manda niente di tuo.
+**Cosa legge e cosa manda:** legge solo le azioni che l'AI chiede di eseguire, per scrivere la riga, e non le conserva; non legge i tuoi messaggi, i tuoi file né il tuo accesso a Claude. Solo se l'hai installato da GitHub, in rete legge soltanto, una volta al giorno, il numero dell'ultima versione: non manda niente di tuo. Non scrive nessun file.
 
 ## Support
 

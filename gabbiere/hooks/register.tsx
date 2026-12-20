@@ -1,8 +1,8 @@
 // Gabbiere · cosa fa l'AI, in parole semplici, sotto ogni azione.
 // Sotto ogni azione dell'AI una riga che la spiega; le azioni delicate iniziano con
 // «⚠ Attenzione:». Regole fisse (spiega.ts): non chiama l'AI e non consuma i limiti.
-// L'unica cosa che va in rete: una volta al giorno legge su GitHub il numero
-// dell'ultima versione, senza mandare niente.
+// L'unica cosa che va in rete, e solo se installato dal marketplace GitHub: una volta
+// al giorno legge il numero dell'ultima versione, senza mandare niente.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
@@ -38,7 +38,7 @@ function frase($: EngineInterface, e: Parameters<EngineInterface['ui']['resolve'
 const TEXT = {
   it: {
     cmdDescription: 'Gabbiere: vedi se è acceso e aggiornato, accendilo o spegnilo',
-    cmdHint: '[spegni | accendi | automatico]',
+    cmdHint: '[spegni | accendi]',
     cmdTitle: 'Gabbiere · cosa fa l’AI, in parole semplici',
     altre: '… e altre {n} azioni',
     on: 'Acceso: sotto ogni azione dell’AI c’è una riga che spiega cosa fa. Non devi fare niente. Per toglierle scrivi /gabbiere spegni.',
@@ -52,30 +52,18 @@ const TEXT = {
       `Gabbiere · la versione ${inst} è già installata, ma questa chat usa ancora la ${mine}. Per usare la nuova scrivi /reload-plugins qui, oppure apri una chat nuova.`,
     newer: (v: string) =>
       `Gabbiere · è uscita la versione ${v}. Per averla scrivi /plugin, scegli Gabbiere e poi «Aggiorna».`,
-    newerAuto: (v: string) =>
-      `Gabbiere · è uscita la versione ${v}. Per averla, e ricevere da sole anche le prossime, scrivi /gabbiere automatico.`,
     allGood: 'Tutto a posto: hai l’ultima versione.',
     cmdVersion: (v: string) => `Versione ${v}`,
     cmdAuto: {
       on: 'Aggiornamento automatico acceso: le versioni nuove arrivano da sole, quando riapri l’app Claude. Non devi fare niente.',
-      off: 'Aggiornamento automatico spento: le versioni nuove non arrivano da sole. Per accenderlo scrivi /gabbiere automatico.',
+      off: 'Aggiornamento automatico spento: le versioni nuove non arrivano da sole. Per accenderlo scrivi /plugin, vai ai marketplace, scegli gabbiere e accendi l’aggiornamento automatico.',
       'settings-off':
         'Aggiornamento automatico spento nelle impostazioni di Claude Code. Per accenderlo chiedi alla tua AI: «Accendi l’aggiornamento automatico del marketplace gabbiere nelle impostazioni di Claude Code».',
-      missing: '',
     },
-    autoDone:
-      'Fatto: da ora Gabbiere si aggiorna da solo. Una versione nuova arriva quando riapri l’app Claude; in una chat già aperta puoi anche scrivere /reload-plugins.',
-    autoAlready: 'L’aggiornamento automatico di Gabbiere è già acceso: non devi fare niente.',
-    autoSettingsOff:
-      'L’aggiornamento automatico è spento nelle impostazioni di Claude Code, e da qui non si può cambiare. Per accenderlo chiedi alla tua AI: «Accendi l’aggiornamento automatico del marketplace gabbiere nelle impostazioni di Claude Code».',
-    autoMissing:
-      'Questo Gabbiere non è stato installato dal suo marketplace (glplabs/gabbiere), quindi non si può aggiornare da solo. Per averlo, reinstallalo come spiega la guida: github.com/glplabs/gabbiere',
-    autoError:
-      'Non sono riuscito ad accendere l’aggiornamento automatico. Puoi aggiornare a mano: scrivi /plugin, scegli Gabbiere e poi «Aggiorna».',
   },
   en: {
     cmdDescription: 'Gabbiere: see if it’s on and up to date, turn it on or off',
-    cmdHint: '[off | on | auto]',
+    cmdHint: '[off | on]',
     cmdTitle: 'Gabbiere · what the AI is doing, in plain words',
     altre: '… and {n} more actions',
     on: 'On: under each AI action there’s a line saying what it does. Nothing to do. To hide them, type /gabbiere off.',
@@ -89,33 +77,20 @@ const TEXT = {
       `Gabbiere · version ${inst} is already installed, but this chat still runs ${mine}. To use the new one, type /reload-plugins here, or open a new chat.`,
     newer: (v: string) =>
       `Gabbiere · version ${v} is out. To get it, type /plugin, pick Gabbiere, then “Update”.`,
-    newerAuto: (v: string) =>
-      `Gabbiere · version ${v} is out. To get it, and receive the next ones by themselves, type /gabbiere auto.`,
     allGood: 'All good: you have the latest version.',
     cmdVersion: (v: string) => `Version ${v}`,
     cmdAuto: {
       on: 'Automatic updates on: new versions arrive by themselves when you reopen the Claude app. Nothing to do.',
-      off: 'Automatic updates off: new versions don’t arrive by themselves. To turn them on, type /gabbiere auto.',
+      off: 'Automatic updates off: new versions don’t arrive by themselves. To turn them on, type /plugin, go to the marketplaces, pick gabbiere and turn on auto-update.',
       'settings-off':
         'Automatic updates are off in the Claude Code settings. To turn them on, ask your AI: “Turn on automatic updates for the gabbiere marketplace in the Claude Code settings.”',
-      missing: '',
     },
-    autoDone:
-      'Done: from now on Gabbiere updates by itself. A new version arrives when you reopen the Claude app; in a chat that is already open you can also type /reload-plugins.',
-    autoAlready: 'Automatic updates for Gabbiere are already on: nothing to do.',
-    autoSettingsOff:
-      'Automatic updates are off in the Claude Code settings, and that can’t be changed from here. To turn them on, ask your AI: “Turn on automatic updates for the gabbiere marketplace in the Claude Code settings.”',
-    autoMissing:
-      'This Gabbiere wasn’t installed from its marketplace (glplabs/gabbiere), so it can’t update by itself. To get that, reinstall it as the guide explains: github.com/glplabs/gabbiere',
-    autoError:
-      'I couldn’t turn on automatic updates. You can update by hand: type /plugin, pick Gabbiere, then “Update”.',
   },
 } as const
 
 const ARG = {
   off: ['spegni', 'spento', 'spegnere', 'off', 'disattiva', 'stop', 'nascondi', 'hide'],
   on: ['accendi', 'acceso', 'accendere', 'on', 'attiva', 'start', 'mostra', 'show'],
-  auto: ['automatico', 'auto', 'autoupdate', 'automatic', 'aggiornamenti', 'updates'],
 }
 
 // ---------------------------------------------------------------------------
@@ -143,16 +118,15 @@ async function detectLang($: EngineInterface): Promise<Lang> {
 }
 
 // ---------------------------------------------------------------------------
-// Aggiornamenti, come Ampolletta 0.1.3: quale versione gira in questa chat, quale è
-// installata e quale è l'ultima su GitHub, e se l'aggiornamento automatico è acceso.
-// Per i marketplace che non sono di Anthropic è spento in partenza e lo accende solo
-// l'utente: «/gabbiere automatico» lo accende come l'interruttore di
-// /plugin › Marketplaces, scrivendo autoUpdate nella voce di Gabbiere di
-// known_marketplaces.json.
+// Aggiornamenti. Chi ha installato Gabbiere dalla libreria dei plugin di Claude o da
+// un altro marketplace riceve gli aggiornamenti da lì: Gabbiere non va in rete e non
+// dà avvisi sulle versioni nuove. Solo chi l'ha installato dal marketplace
+// glplabs/gabbiere su GitHub riceve, una volta al giorno, il numero dell'ultima
+// versione da raw.githubusercontent.com e l'avviso se ce n'è una nuova.
+// Gabbiere legge soltanto i file di Claude Code: non ne scrive nessuno.
 
 const LATEST_URL = 'https://raw.githubusercontent.com/glplabs/gabbiere/main/gabbiere/.claude-plugin/plugin.json'
 const MARKETPLACE = 'gabbiere'
-const PLUGIN_ID = `gabbiere@${MARKETPLACE}`
 const LOOK_EVERY = 10 * 60_000
 
 /** true se la versione a (come 0.1.1) è più nuova della b; 0.1.1-prova.1 viene prima di 0.1.1. */
@@ -186,12 +160,30 @@ async function pluginsDir($: EngineInterface): Promise<string | undefined> {
   return config ? `${config}/plugins` : undefined
 }
 
-async function versionInstalled($: EngineInterface): Promise<string | undefined> {
+const slash = (path: string) => path.replace(/\\/g, '/').replace(/\/+$/, '')
+const parent = (path: string) => slash(path).replace(/\/[^/]*$/, '')
+
+/**
+ * Da quale marketplace viene la copia che gira in questa chat, e quale versione
+ * di quel marketplace è installata. installed_plugins.json elenca le copie
+ * installate con la loro cartella: è la nostra se ha la stessa cartella madre
+ * (…/cache/<marketplace>/gabbiere/<versione>), anche se la versione è cambiata.
+ */
+async function whereFrom($: EngineInterface): Promise<{ marketplace?: string; installed?: string }> {
   const dir = await pluginsDir($)
-  if (!dir) return undefined
-  const list = (await readJson($, `${dir}/installed_plugins.json`))?.plugins?.[PLUGIN_ID]
-  if (!Array.isArray(list)) return undefined
-  return (list.find(x => x?.scope === 'user') ?? list[0])?.version
+  const plugins = dir ? (await readJson($, `${dir}/installed_plugins.json`))?.plugins : undefined
+  if (!plugins || typeof plugins !== 'object') return {}
+  const home = parent($.plugin.root)
+  for (const [id, list] of Object.entries(plugins as Record<string, unknown>)) {
+    if (!id.startsWith('gabbiere@') || !Array.isArray(list)) continue
+    const mine = list.filter(x => typeof x?.installPath === 'string' && parent(x.installPath) === home)
+    if (mine.length === 0) continue
+    return {
+      marketplace: id.slice('gabbiere@'.length),
+      installed: (mine.find(x => x?.scope === 'user') ?? mine[0])?.version,
+    }
+  }
+  return {}
 }
 
 /** Una volta al giorno, per tutte le chat insieme: il numero dell'ultima versione su GitHub. */
@@ -212,10 +204,12 @@ async function versionLatest($: EngineInterface, at: number): Promise<string | u
   return v
 }
 
-type Auto = 'on' | 'off' | 'settings-off' | 'missing'
-
-/** Vale prima la voce nelle impostazioni (extraKnownMarketplaces), poi known_marketplaces.json, poi spento. */
-async function autoUpdate($: EngineInterface): Promise<Auto> {
+/**
+ * Solo per il marketplace GitHub: l'aggiornamento automatico è acceso? Vale prima
+ * la voce nelle impostazioni (extraKnownMarketplaces), poi known_marketplaces.json.
+ * Solo lettura: lo accende l'utente da /plugin › Marketplaces.
+ */
+async function autoUpdate($: EngineInterface): Promise<Versions['auto']> {
   const known = (await $.settings.read({ key: 'extraKnownMarketplaces' })) as
     | Record<string, { autoUpdate?: boolean } | undefined>
     | undefined
@@ -224,35 +218,23 @@ async function autoUpdate($: EngineInterface): Promise<Auto> {
   if (fromSettings === false) return 'settings-off'
   const dir = await pluginsDir($)
   const entry = dir ? (await readJson($, `${dir}/known_marketplaces.json`))?.[MARKETPLACE] : undefined
-  if (!entry) return 'missing'
+  if (!entry) return undefined
   return entry.autoUpdate === true ? 'on' : 'off'
-}
-
-/** /gabbiere automatico: accende l'aggiornamento automatico, come l'interruttore di /plugin. */
-async function turnOnAutoUpdate($: EngineInterface): Promise<Auto | 'already' | 'error'> {
-  const state = await autoUpdate($)
-  if (state === 'on') return 'already'
-  if (state !== 'off') return state
-  const path = `${await pluginsDir($)}/known_marketplaces.json`
-  try {
-    const known = JSON.parse(await $.fs.read(path))
-    if (!known?.[MARKETPLACE]) return 'missing'
-    known[MARKETPLACE].autoUpdate = true
-    await $.fs.write(path, `${JSON.stringify(known, null, 2)}\n`)
-    return (await autoUpdate($)) === 'on' ? 'on' : 'error'
-  } catch {
-    return 'error'
-  }
 }
 
 /** offline: solo i file sul computer, senza rete (per /gabbiere, che deve rispondere subito). */
 async function lookForUpdates($: EngineInterface, offline = false): Promise<void> {
   const at = await $.clock.now()
   const mine = (await readJson($, `${$.plugin.root}/.claude-plugin/plugin.json`))?.version
-  const installed = await versionInstalled($)
+  const { marketplace, installed } = await whereFrom($)
+  if (marketplace !== MARKETPLACE) {
+    // libreria di Claude, altro marketplace o cartella di prova: niente rete, niente avvisi sulle versioni nuove
+    await update($, versions, () => ({ mine, installed, source: 'other' as const }))
+    return
+  }
   const latest = offline ? (await read($, versions)).latest : await versionLatest($, at)
   const auto = await autoUpdate($).catch(() => undefined)
-  await update($, versions, () => ({ mine, installed, latest, auto }))
+  await update($, versions, () => ({ mine, installed, latest, auto, source: 'github' as const }))
 }
 
 /** Si sa che è l'ultima: la versione su GitHub è nota e non più nuova di quella in uso. */
@@ -266,9 +248,9 @@ function updateNote(v: Versions, lang: Lang): string | undefined {
   const t = TEXT[lang]
   if (v.mine && isNewer(v.installed, v.mine)) return t.stale(v.mine, v.installed!)
   const here = v.installed ?? v.mine
-  // con l'aggiornamento automatico acceso arriva da sola: niente da dire
-  if (v.auto === 'on' || !here || !isNewer(v.latest, here)) return undefined
-  return v.auto === 'off' ? t.newerAuto(v.latest!) : t.newer(v.latest!)
+  // solo da GitHub; con l'aggiornamento automatico acceso arriva da sola: niente da dire
+  if (v.source !== 'github' || v.auto === 'on' || !here || !isNewer(v.latest, here)) return undefined
+  return t.newer(v.latest!)
 }
 
 /**
@@ -346,21 +328,10 @@ export const register: Register = on => {
       await update($, enabled, () => true)
       return { text: t.turnedOn }
     }
-    if (ARG.auto.includes(arg)) {
-      const done = await turnOnAutoUpdate($)
-      await lookForUpdates($, true).catch(() => undefined)
-      const text =
-        done === 'on' ? t.autoDone
-        : done === 'already' ? t.autoAlready
-        : done === 'settings-off' ? t.autoSettingsOff
-        : done === 'missing' ? t.autoMissing
-        : t.autoError
-      return { text }
-    }
     await lookForUpdates($, true).catch(() => undefined)
     const v = await read($, versions)
     const note = updateNote(v, lang)
-    const autoLine = v.auto ? t.cmdAuto[v.auto] : ''
+    const autoLine = v.source === 'github' && v.auto ? t.cmdAuto[v.auto] : ''
     return {
       text: [
         t.cmdTitle,

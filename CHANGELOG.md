@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5 — December 20, 2026
+
+- Ready for Claude's plugin library. If you installed Gabbiere from the library or from another marketplace, updates come from there: Gabbiere never goes online and shows no notice about new versions. Only if you installed it from GitHub (`glplabs/gabbiere`) does it read the latest version number once a day and tell you when a new one is out.
+- Gabbiere no longer writes any Claude Code file. `/gabbiere auto` is gone: to turn on automatic updates, type `/plugin`, go to the marketplaces, pick gabbiere and turn on auto-update; `/gabbiere` explains how when they are off.
+- Guide updated in English and Italian.
+- Tests: 37 automatic tests pass (new ones for the library, another marketplace and a test folder: no network, no notices, no files written). `claude plugin validate --profile directory --strict` and the TypeScript check pass.
+
 ## 0.1.4 — December 11, 2026
 
 - Clearer for everyone. Every message now says what it means and whether you need to do anything: “Nothing to do” when all is fine, otherwise exactly what to type. No more settings names or bare numbers: where only the Claude Code settings can help, it tells you what to ask your AI.
@@ -40,6 +47,13 @@
 ---
 
 ## Versioni (italiano)
+
+### 0.1.5 — 20 dicembre 2026
+
+- Pronto per la libreria dei plugin di Claude. Se hai installato Gabbiere dalla libreria o da un altro marketplace, gli aggiornamenti arrivano da lì: Gabbiere non va mai in rete e non dà avvisi sulle versioni nuove. Solo se l'hai installato da GitHub (`glplabs/gabbiere`) legge una volta al giorno il numero dell'ultima versione e ti dice quando ne esce una nuova.
+- Gabbiere non scrive più nessun file di Claude Code. `/gabbiere automatico` non c'è più: per accendere l'aggiornamento automatico scrivi `/plugin`, vai ai marketplace, scegli gabbiere e accendilo; quando è spento, `/gabbiere` spiega come.
+- Guida aggiornata in italiano e in inglese.
+- Prove: 37 prove automatiche passate (nuove quelle per la libreria, un altro marketplace e una cartella di prova: niente rete, niente avvisi, nessun file scritto). `claude plugin validate --profile directory --strict` e il controllo dei tipi TypeScript passati.
 
 ### 0.1.4 — 11 dicembre 2026
 
