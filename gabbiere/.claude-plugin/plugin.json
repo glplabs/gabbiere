@@ -6,7 +6,10 @@
     "name": "GLP Labs",
     "url": "https://glplabs.eu"
   },
-  "homepage": "https://glplabs.eu",
+  "homepage": "https://glplabs.eu/en/gabbiere/",
+  "repository": "https://github.com/glplabs/gabbiere",
+  "documentationUrl": "https://github.com/glplabs/gabbiere#readme",
+  "supportUrl": "https://github.com/glplabs/gabbiere/issues",
   "types": "./types/index.d.ts",
   "license": "Apache-2.0",
   "keywords": [
